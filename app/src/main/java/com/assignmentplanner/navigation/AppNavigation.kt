@@ -13,6 +13,7 @@ import com.assignmentplanner.presentation.courses.CoursesScreen
 import com.assignmentplanner.presentation.home.HomeScreen
 
 object Routes {
+    const val ASSISTANT = "assistant"
     const val HOME = "home"
     const val ADD = "add"
     const val EDIT = "edit/{assignmentId}"
@@ -30,12 +31,17 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
     NavHost(navController = navController, startDestination = Routes.HOME) {
         composable(Routes.HOME) {
             HomeScreen(
+                onAssistant = { navController.navigate(Routes.ASSISTANT) },
                 onNavigateToAdd = { navController.navigate(Routes.ADD) },
                 onNavigateToCourse = { navController.navigate(Routes.COURSES) },
                 onNavigateToDetails = { id -> navController.navigate(Routes.details(id)) }
             )
         }
 
+        composable(Routes.ASSISTANT) {
+            com.assignmentplanner.presentation.assistant.AssistantScreen(
+                back = { navController.popBackStack() }, add = { navController.navigate(Routes.ADD) })
+        }
         composable(Routes.ADD) {
             AddEditAssignmentScreen(
                 assignmentId = null,
