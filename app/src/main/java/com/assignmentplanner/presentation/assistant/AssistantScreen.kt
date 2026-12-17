@@ -18,7 +18,8 @@ import com.assignmentplanner.PlannerApplication
 @Composable
 fun AssistantScreen(back: () -> Unit, add: () -> Unit) {
     val app = LocalContext.current.applicationContext as PlannerApplication
-    val model = viewModel<AssistantViewModel> { AssistantViewModel(LocalAssistant(app.repository)) }
+    // NEW: the application picks the Gemini agent, or the local assistant if there is no API key.
+    val model = viewModel<AssistantViewModel> { AssistantViewModel(app.createAssistant()) }
     val state by model.uiState.collectAsStateWithLifecycle()
     val scroll = rememberLazyListState()
     LaunchedEffect(state.turns, state.loading) {
@@ -43,6 +44,14 @@ fun AssistantScreen(back: () -> Unit, add: () -> Unit) {
                         turn.reply?.let { reply ->
                             Text(reply.text)
                             reply.result?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                            // NEW: Confirm / Cancel for actions that need the user's approval.
+                            reply.pendingConfirmation?.let { pending ->
+                                Text(pending.description, style = MaterialTheme.typography.bodyMedium)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = { model.confirm(true) }, enabled = !state.loading) { Text("Confirm") }
+                                    OutlinedButton(onClick = { model.confirm(false) }, enabled = !state.loading) { Text("Cancel") }
+                                }
+                            }
                             if (reply.openForm) OutlinedButton(onClick = add) { Text("Open assignment form") }
                         }
                     }
