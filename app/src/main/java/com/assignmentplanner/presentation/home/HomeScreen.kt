@@ -25,6 +25,7 @@ fun HomeScreen(
     onNavigateToAdd: () -> Unit,
     onNavigateToCourse: () -> Unit,
     onNavigateToDetails: (Long) -> Unit,
+    onAssistant: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -41,6 +42,7 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("Assignment Planner") },
                 actions = {
+                    TextButton(onClick = onAssistant) { Text("Assistant") }
                     IconButton(onClick = onNavigateToCourse) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.List, contentDescription = "Courses")
                     }
