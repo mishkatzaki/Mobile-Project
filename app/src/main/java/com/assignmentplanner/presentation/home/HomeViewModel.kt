@@ -45,6 +45,8 @@ class HomeViewModel(
     private val repository: PlannerRepository
 ) : ViewModel() {
 
+    val allAssignments = repository.getAssignments()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     private val statusFilter = MutableStateFlow(StatusFilter.ALL)
     private val courseFilterId = MutableStateFlow<Long?>(null)
     private val sortOption = MutableStateFlow(SortOption.DEADLINE)
