@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'course_channel.dart';
+import 'courses_screen.dart';
+
 // Shown when Android sends nothing, for example on Edge or Chrome.
 const samples = {'Database': '2/4', 'Networks': '1/3', 'AI': '3/3'};
 
@@ -8,12 +11,24 @@ void main() => runApp(const ProgressApp());
 class ProgressApp extends StatelessWidget {
   const ProgressApp({super.key});
 
+  // Decides which screen Android asked for, based on the initial route:
+  // /progress?Math=2%2F5 -> progress screen
+  // /courses             -> courses screen
+  // anything else        -> progress with sample data (running alone)
+  static Widget screenForRoute(String route) {
+    final path = Uri.tryParse(route)?.path ?? '/';
+    if (path == '/courses') {
+      return CoursesScreen(api: CourseApi());
+    }
+    final sent = Uri.tryParse(route)?.queryParameters ?? {};
+    return ProgressScreen(courses: route == '/' ? samples : sent);
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Android sends a route like: /progress?Math=2%2F5 (2 of 5 completed)
+    // Android sends the route name when starting the Flutter activity.
     final route = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
-    final sent = Uri.parse(route).queryParameters;
-    final screen = ProgressScreen(courses: route == '/' ? samples : sent);
+    final screen = screenForRoute(route);
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
