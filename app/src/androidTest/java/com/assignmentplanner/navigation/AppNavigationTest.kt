@@ -118,19 +118,21 @@ class AppNavigationTest {
     }
 
     @Test
-    fun invalidAssignmentIdShouldNotLeaveUserOnBlankDetailsScreen() {
-        // Arrange
-        val invalidAssignmentId = 999999L
-
-        // Act
+    fun missingAssignmentShowsMessageAndCanReturnHome() {
         composeRule.runOnIdle {
-            navController.navigate(Routes.details(invalidAssignmentId))
+            navController.navigate(Routes.details(Long.MAX_VALUE))
         }
+
+        composeRule
+            .onNodeWithText("Assignment not found.")
+            .assertIsDisplayed()
+
+        composeRule
+            .onNodeWithText("Go Back")
+            .performClick()
 
         composeRule.waitForIdle()
 
-        // Assert the required Member 6 behavior:
-        // invalid IDs should return to Home instead of showing blank content.
         assertEquals(
             Routes.HOME,
             navController.currentDestination?.route
