@@ -18,6 +18,7 @@ import android.view.LayoutInflater
 import android.widget.TextView
 import androidx.compose.ui.viewinterop.AndroidView
 import com.assignmentplanner.R
+import com.assignmentplanner.presentation.flutter.openCourses
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.ui.platform.LocalContext
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,7 +51,7 @@ fun HomeScreen(
                     }) {
                         Icon(Icons.Default.CheckCircle, contentDescription = "My Progress")
                     }
-                    IconButton(onClick = onNavigateToCourse) {
+                    IconButton(onClick = { openCourses(context) }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.List, contentDescription = "Courses")
                     }
                 }
