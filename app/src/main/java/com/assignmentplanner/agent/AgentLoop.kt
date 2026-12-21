@@ -15,7 +15,8 @@ import com.assignmentplanner.agent.tools.ValidationResult
 import com.assignmentplanner.agent.tools.describe
 import java.time.LocalDate
 import java.util.UUID
-
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.longOrNull
 /**
  * Think -> act -> observe loop: ask the model, run the tools it asks for, send the
  * results back, and repeat until it answers in plain text.
@@ -42,7 +43,7 @@ class AgentLoop(
         val action: ExecutedAction
         if (approved) {
             result = executor.execute(pending.command)
-            action = ExecutedAction(call.name, result.message, result is ToolResult.Success)
+            action = ExecutedAction(call.name, result.message, result is ToolResult.Success,pending.command.assignmentIdForNavigation(result))
         } else {
             result = ToolResult.Failure(
                 "The user declined this change and it was NOT made. Do not retry it; ask what they would like instead."
@@ -108,7 +109,7 @@ class AgentLoop(
                         }
                         val result = executor.execute(command)
                         if (!command.isReadOnly()) {
-                            actions = actions + ExecutedAction(call.name, result.message, result is ToolResult.Success)
+                            actions = actions + ExecutedAction(call.name, result.message, result is ToolResult.Success, command.assignmentIdForNavigation(result))
                         }
                         responses = responses + responsePart(call.name, result)
                     }
@@ -136,5 +137,18 @@ class AgentLoop(
 
     private companion object {
         const val GAVE_UP = "I couldn't complete that request. Please try rephrasing it."
+    }
+    private fun ToolCommand.assignmentIdForNavigation(result: ToolResult): Long? {
+        if (result !is ToolResult.Success) return null
+
+        return when (this) {
+            is ToolCommand.CreateAssignment ->
+                (result.data["id"] as? JsonPrimitive)?.longOrNull
+
+            is ToolCommand.UpdateAssignment ->
+                before.id
+
+            else -> null
+        }
     }
 }

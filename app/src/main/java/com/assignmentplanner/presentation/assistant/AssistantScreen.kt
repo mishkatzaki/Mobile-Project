@@ -13,13 +13,18 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.assignmentplanner.PlannerApplication
-
+import kotlinx.coroutines.flow.collect
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AssistantScreen(back: () -> Unit, add: () -> Unit) {
+fun AssistantScreen(back: () -> Unit, add: () -> Unit, onOpenAssignment: (Long) -> Unit) {
     val app = LocalContext.current.applicationContext as PlannerApplication
     // NEW: the application picks the Gemini agent, or the local assistant if there is no API key.
     val model = viewModel<AssistantViewModel> { AssistantViewModel(app.createAssistant()) }
+    LaunchedEffect(model) {
+        model.assignmentNavigation.collect { assignmentId ->
+            onOpenAssignment(assignmentId)
+        }
+    }
     val state by model.uiState.collectAsStateWithLifecycle()
     val scroll = rememberLazyListState()
     LaunchedEffect(state.turns, state.loading) {

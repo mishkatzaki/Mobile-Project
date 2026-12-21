@@ -32,7 +32,9 @@ class AgentAssistant(private val loop: AgentLoop) : AssistantService {
     }
 
     private fun toReply(outcome: AgentOutcome): Reply = when (outcome) {
-        is AgentOutcome.Done -> Reply(text = outcome.text, result = outcome.actions.asResultText())
+        is AgentOutcome.Done -> Reply(text = outcome.text, result = outcome.actions.asResultText(), openAssignmentId = outcome.actions
+            .lastOrNull { it.success && it.assignmentId != null }
+            ?.assignmentId)
         is AgentOutcome.NeedsConfirmation -> {
             val pending = outcome.pending
             waiting[pending.id] = pending
