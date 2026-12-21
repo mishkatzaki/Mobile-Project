@@ -18,7 +18,9 @@ import android.view.LayoutInflater
 import android.widget.TextView
 import androidx.compose.ui.viewinterop.AndroidView
 import com.assignmentplanner.R
-
+import com.assignmentplanner.presentation.flutter.openCourses
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.ui.platform.LocalContext
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
@@ -33,7 +35,8 @@ fun HomeScreen(
     val courseFilter = uiState.courseFilter
     val sortOption = uiState.sortOption
     val assignmentItems = uiState.items
-
+    val context = LocalContext.current
+    val allAssignments by viewModel.allAssignments.collectAsStateWithLifecycle()
     var showCourseMenu by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
 
@@ -43,7 +46,12 @@ fun HomeScreen(
                 title = { Text("Assignment Planner") },
                 actions = {
                     TextButton(onClick = onAssistant) { Text("Assistant") }
-                    IconButton(onClick = onNavigateToCourse) {
+                    IconButton(onClick = {
+                        openProgress(context, uiState.availableCourses, allAssignments)
+                    }) {
+                        Icon(Icons.Default.CheckCircle, contentDescription = "My Progress")
+                    }
+                    IconButton(onClick = { openCourses(context) }) {
                         Icon(imageVector = Icons.AutoMirrored.Filled.List, contentDescription = "Courses")
                     }
                 }

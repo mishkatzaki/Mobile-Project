@@ -15,12 +15,13 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "0.10.0"
 }
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
         google()
         mavenCentral()
+        maven("https://storage.googleapis.com/download.flutter.io")
     }
 }
-
 rootProject.name = "Assignment Planner"
 include(":app")
+apply(from = File(settingsDir, "flutter_module/.android/include_flutter.groovy"))

@@ -13,6 +13,6 @@ build/
 .cxx
 hs_err_pid*.log
 /.idea/gradle.xml
-
+.idea/androidTestResultsUserPreferences.xml
 # Ignore nested repository copy
 /Mobile-Project/

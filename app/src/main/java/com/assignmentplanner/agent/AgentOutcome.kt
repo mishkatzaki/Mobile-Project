@@ -6,7 +6,7 @@ import com.assignmentplanner.agent.llm.Part
 import com.assignmentplanner.agent.tools.ToolCommand
 
 /** A write action that ran (or was declined). Read-only lookups are not listed. */
-data class ExecutedAction(val toolName: String, val summary: String, val success: Boolean)
+data class ExecutedAction(val toolName: String, val summary: String, val success: Boolean, val assignmentId: Long? = null)
 
 /** The tool calls of one model turn that are still being processed. */
 data class Batch(val calls: List<FunctionCall>, val responses: List<Part>, val next: Int)
