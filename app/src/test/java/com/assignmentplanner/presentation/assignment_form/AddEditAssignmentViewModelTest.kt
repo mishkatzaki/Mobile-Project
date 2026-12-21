@@ -155,7 +155,8 @@ class AddEditAssignmentViewModelTest {
 
         viewModel.onTitleChange("Database Project")
         viewModel.onCourseSelected(1L)
-        viewModel.onDueDateTextChange("2026-12-20")
+        val dueDate = LocalDate.now().plusDays(7) // must stay in the future: new assignments reject past dates
+        viewModel.onDueDateTextChange(dueDate.toString())
         viewModel.onDescriptionChange("Complete database project")
         viewModel.onPriorityChange(Priority.HIGH)
 
@@ -171,7 +172,7 @@ class AddEditAssignmentViewModelTest {
             courseId = 1L,
             title = "Database Project",
             description = "Complete database project",
-            dueDate = LocalDate.of(2026, 12, 20),
+            dueDate = dueDate,
             priority = Priority.HIGH,
             isCompleted = false
         )
