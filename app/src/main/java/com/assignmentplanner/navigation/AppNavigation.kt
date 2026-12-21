@@ -40,7 +40,9 @@ fun AppNavigation(navController: NavHostController = rememberNavController()) {
 
         composable(Routes.ASSISTANT) {
             com.assignmentplanner.presentation.assistant.AssistantScreen(
-                back = { navController.popBackStack() }, add = { navController.navigate(Routes.ADD) })
+                back = { navController.popBackStack() }, add = { navController.navigate(Routes.ADD) },   onOpenAssignment = { assignmentId ->
+                    navController.navigate(Routes.details(assignmentId))
+                })
         }
         composable(Routes.ADD) {
             AddEditAssignmentScreen(
